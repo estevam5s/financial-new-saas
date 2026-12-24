@@ -1,0 +1,28 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+:root { --letra-site: 'Plus Jakarta Sans Variable'; --tinta: 10 45 77; --papel: 242 245 248; --realce: 232 163 61; --fundo: 248 250 251; --texto: 16 36 56; --cartao: 255 255 255; --suave: 239 243 246; --apagado: 89 104 119; --linha: 222 229 235; --marca: 15 76 129; --sobre: 255 255 255; --segunda: 219 145 40; --bom: 12 122 84; --ruim: 190 41 41; }
+.dark { --fundo: 9 21 33; --texto: 232 238 243; --cartao: 14 30 46; --suave: 26 45 64; --apagado: 152 169 185; --linha: 36 56 77; --marca: 105 173 230; --sobre: 9 21 33; --segunda: 232 163 61; --bom: 84 204 158; --ruim: 255 128 122; }
+
+@layer base {
+  body { @apply bg-fundo font-sans text-texto antialiased; }
+  h1, h2, h3 { letter-spacing: -0.02em; text-wrap: balance; }
+  :focus-visible { outline: 2px solid rgb(var(--marca)); outline-offset: 2px; }
+  :root { color-scheme: light; } .dark { color-scheme: dark; }
+}
+@layer components {
+  .painel { letter-spacing: -0.01em; }
+  .painel-fundo { background-color: rgb(var(--fundo)); background-image: radial-gradient(circle, rgb(var(--texto) / 0.06) 0 1px, transparent 1.4px); background-size: 20px 13px; }
+  .numero { @apply font-mono; font-variant-numeric: tabular-nums; letter-spacing: -0.04em; }
+  .cartao { @apply rounded-[20px] border border-linha bg-cartao p-5; }
+  .bt { @apply inline-flex min-h-[40px] items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-transparent px-4 text-sm font-medium transition-colors disabled:opacity-50; }
+  .bt-1 { @apply bg-marca text-sobre hover:opacity-90; }
+  .bt-2 { @apply border-linha bg-cartao hover:bg-suave; }
+  .bt-3 { @apply min-h-[34px] rounded-lg px-2.5 text-apagado hover:bg-suave hover:text-texto; }
+  .campo { @apply min-h-[42px] w-full rounded-xl border border-linha bg-cartao px-3 text-sm text-texto outline-none placeholder:text-apagado/70 focus:border-marca focus:ring-2 focus:ring-marca/20; }
+  .caixa { @apply mx-auto w-full max-w-[1180px] px-5 sm:px-8; }
+  .site { @apply bg-white font-site text-[17px] leading-[1.65] text-tinta/75; color-scheme: light; }
+  .site h1, .site h2, .site h3 { @apply font-semibold text-tinta; }
+  .site p { text-wrap: pretty; }
+  .longo h2 { @apply mt-10 text-[22px]; } .longo p { @apply mt-3; }
+}

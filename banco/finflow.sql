@@ -1,0 +1,26 @@
+-- FinFlow: tabelas no Supabase da VPS. Pode rodar de novo sem perder dados.
+create table if not exists public.ff_empresas (id uuid primary key default gen_random_uuid(), user_id uuid not null default auth.uid() references auth.users on delete cascade, nome text not null check (length(nome) between 1 and 120), cnpj text, criado_em timestamptz not null default now());
+create table if not exists public.ff_contas (id uuid primary key default gen_random_uuid(), user_id uuid not null default auth.uid() references auth.users on delete cascade, empresa_id uuid not null references public.ff_empresas on delete cascade, nome text not null, banco text, tipo text not null default 'corrente' check (tipo in ('corrente','poupanca','caixa','cartao','investimento')), saldo_inicial numeric(14,2) not null default 0, saldo_em date not null default current_date, ativa boolean not null default true, criado_em timestamptz not null default now());
+create table if not exists public.ff_categorias (id uuid primary key default gen_random_uuid(), user_id uuid not null default auth.uid() references auth.users on delete cascade, empresa_id uuid not null references public.ff_empresas on delete cascade, nome text not null, grupo text not null check (grupo in ('receita','deducao','custo','despesa','imposto','financeiro')), criado_em timestamptz not null default now());
+create table if not exists public.ff_centros (id uuid primary key default gen_random_uuid(), user_id uuid not null default auth.uid() references auth.users on delete cascade, empresa_id uuid not null references public.ff_empresas on delete cascade, nome text not null, criado_em timestamptz not null default now());
+create table if not exists public.ff_lancamentos (id uuid primary key default gen_random_uuid(), user_id uuid not null default auth.uid() references auth.users on delete cascade, empresa_id uuid not null references public.ff_empresas on delete cascade, tipo text not null check (tipo in ('receita','despesa')), descricao text not null, pessoa text, categoria_id uuid references public.ff_categorias on delete set null, centro_id uuid references public.ff_centros on delete set null, conta_id uuid references public.ff_contas on delete set null, valor numeric(14,2) not null check (valor > 0), vencimento date not null, pago_em date, valor_pago numeric(14,2) check (valor_pago > 0), documento text, serie uuid, parcela text, obs text, criado_em timestamptz not null default now());
+create table if not exists public.ff_transferencias (id uuid primary key default gen_random_uuid(), user_id uuid not null default auth.uid() references auth.users on delete cascade, empresa_id uuid not null references public.ff_empresas on delete cascade, de_conta uuid not null references public.ff_contas on delete cascade, para_conta uuid not null references public.ff_contas on delete cascade, valor numeric(14,2) not null check (valor > 0), data date not null, criado_em timestamptz not null default now(), check (de_conta <> para_conta));
+create table if not exists public.ff_extrato (id uuid primary key default gen_random_uuid(), user_id uuid not null default auth.uid() references auth.users on delete cascade, empresa_id uuid not null references public.ff_empresas on delete cascade, conta_id uuid not null references public.ff_contas on delete cascade, data date not null, descricao text not null, valor numeric(14,2) not null, chave text not null, lancamento_id uuid references public.ff_lancamentos on delete set null, ignorado boolean not null default false, criado_em timestamptz not null default now(), unique (conta_id, chave));
+create table if not exists public.ff_orcamentos (id uuid primary key default gen_random_uuid(), user_id uuid not null default auth.uid() references auth.users on delete cascade, empresa_id uuid not null references public.ff_empresas on delete cascade, categoria_id uuid not null references public.ff_categorias on delete cascade, mes date not null, valor numeric(14,2) not null check (valor >= 0), criado_em timestamptz not null default now(), unique (categoria_id, mes));
+create index if not exists ff_lanc_emp on public.ff_lancamentos (empresa_id, vencimento);
+create index if not exists ff_ext_emp on public.ff_extrato (empresa_id, data);
+
+do $$ declare t text; begin
+  foreach t in array array['ff_empresas','ff_contas','ff_categorias','ff_centros','ff_lancamentos','ff_transferencias','ff_extrato','ff_orcamentos'] loop
+    execute format('alter table public.%I enable row level security', t);
+    execute format('drop policy if exists dono on public.%I', t);
+    if t = 'ff_empresas' then
+      execute format('create policy dono on public.%I for all to authenticated using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()))', t);
+    else
+      execute format('create policy dono on public.%I for all to authenticated using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()) and exists (select 1 from public.ff_empresas e where e.id = empresa_id and e.user_id = (select auth.uid())))', t);
+    end if;
+    execute format('revoke all on public.%I from anon', t);
+    execute format('grant select, insert, update, delete on public.%I to authenticated', t);
+  end loop;
+end $$;
+notify pgrst, 'reload schema';

@@ -1,0 +1,22 @@
+'use client';
+import { ArrowLeftRight, Plus } from 'lucide-react';
+import { useState } from 'react';
+import { useDados } from '@/componentes/dados';
+import { Apagar, Formulario, Janela, Numero, Selo, Tabela, Titulo, type Campo } from '@/componentes/pecas';
+import { saldos, soma, type Conta } from '@/lib/calculos';
+import { dia, hoje, reais } from '@/lib/formato';
+
+const TIPOS: [string, string][] = [['corrente', 'Conta corrente'], ['poupanca', 'Poupança'], ['caixa', 'Dinheiro em caixa'], ['cartao', 'Cartão'], ['investimento', 'Aplicação']];
+export default function Contas() {
+  const { contas, lancs, transf, extrato, gravar, apagar } = useDados(); const [form, setForm] = useState<Conta | 'nova' | null>(null); const [tr, setTr] = useState(false); const h = hoje(), s = saldos(contas, lancs, transf, h);
+  const nome = (id: string) => contas.find((c) => c.id === id)?.nome || ''; const ativas = contas.filter((c) => c.ativa);
+  const usada = (id: string) => lancs.some((l) => l.conta_id === id) || extrato.some((e) => e.conta_id === id) || transf.some((t) => t.de_conta === id || t.para_conta === id);
+  const campos: Campo[] = [{ nome: 'nome', rotulo: 'Nome', obrigatorio: true, meio: true }, { nome: 'tipo', rotulo: 'Tipo', tipo: 'selecao', opcoes: TIPOS, obrigatorio: true, meio: true }, { nome: 'banco', rotulo: 'Banco (opcional)' }, { nome: 'saldo_inicial', rotulo: 'Saldo de partida', tipo: 'valor', obrigatorio: true, meio: true }, { nome: 'saldo_em', rotulo: 'No começo do dia', tipo: 'data', obrigatorio: true, meio: true, ajuda: 'O que foi pago antes desse dia não mexe no saldo.' }, ...(form !== 'nova' ? [{ nome: 'ativa', rotulo: 'Conta em uso', tipo: 'sim' } as Campo] : [])];
+  return <><Titulo acao={<>{ativas.length > 1 && <button className="bt bt-2" onClick={() => setTr(true)}><ArrowLeftRight className="h-4 w-4" />Transferir</button>}<button className="bt bt-1" onClick={() => setForm('nova')}><Plus className="h-4 w-4" />Nova conta</button></>}>Contas bancárias</Titulo>
+    <div className="mb-4 grid gap-4 sm:grid-cols-3"><Numero nome="Saldo somado" valor={reais(soma(ativas.map((c) => s[c.id])))} nota="contas em uso, hoje" /></div>
+    <Tabela linhas={contas} vazio="Nenhuma conta cadastrada." colunas={[{ nome: 'Conta', ver: (c) => <>{c.nome}{c.banco && <span className="block text-xs font-normal text-apagado">{c.banco}</span>}</> }, { nome: 'Tipo', ver: (c) => TIPOS.find((t) => t[0] === c.tipo)?.[1] }, { nome: 'Situação', ver: (c) => <Selo tom={c.ativa ? 'bom' : 'neutro'}>{c.ativa ? 'Em uso' : 'Parada'}</Selo> }, { nome: 'Saldo hoje', num: true, ver: (c) => <span className={s[c.id] < 0 ? 'text-ruim' : ''}>{reais(s[c.id])}</span> }]} acoes={(c) => <><button className="bt bt-3" onClick={() => setForm(c)}>Editar</button>{!usada(c.id) && <Apagar fazer={() => apagar('ff_contas', c.id)} />}</>} />
+    {transf.length > 0 && <><h2 className="mb-3 mt-8 text-[17px] font-semibold">Transferências</h2><Tabela linhas={transf} vazio="" limite={10} colunas={[{ nome: 'De', ver: (t) => nome(t.de_conta) }, { nome: 'Para', ver: (t) => nome(t.para_conta) }, { nome: 'Data', ver: (t) => <span className="numero">{dia(t.data)}</span> }, { nome: 'Valor', num: true, ver: (t) => reais(Number(t.valor)) }]} acoes={(t) => <Apagar fazer={() => apagar('ff_transferencias', t.id)} />} /></>}
+    {form && <Janela titulo={form === 'nova' ? 'Nova conta' : 'Editar conta'} fechar={() => setForm(null)}><Formulario inicial={form === 'nova' ? { tipo: 'corrente', saldo_em: h, saldo_inicial: 0 } : form} campos={campos} enviar={async (v) => { await gravar('ff_contas', v, form === 'nova' ? undefined : form.id); setForm(null); }} /></Janela>}
+    {tr && <Janela titulo="Transferir entre contas" fechar={() => setTr(false)}><Formulario inicial={{ data: h }} botao="Transferir" campos={[{ nome: 'de_conta', rotulo: 'De', tipo: 'selecao', obrigatorio: true, meio: true, opcoes: ativas.map((c) => [c.id, c.nome]) }, { nome: 'para_conta', rotulo: 'Para', tipo: 'selecao', obrigatorio: true, meio: true, opcoes: ativas.map((c) => [c.id, c.nome]) }, { nome: 'valor', rotulo: 'Valor', tipo: 'valor', obrigatorio: true, meio: true }, { nome: 'data', rotulo: 'Data', tipo: 'data', obrigatorio: true, meio: true }]} enviar={async (v) => { if (v.de_conta === v.para_conta) return 'Escolha duas contas diferentes.'; if (v.valor <= 0) return 'O valor precisa ser maior que zero.'; await gravar('ff_transferencias', v); setTr(false); }} /></Janela>}
+  </>;
+}

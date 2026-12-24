@@ -1,0 +1,2 @@
+import Link from 'next/link';
+export default function NaoAchou() { return <main className="site grid min-h-dvh place-items-center px-5 text-center"><div><h1 className="text-[34px]">Esta página não existe</h1><p className="mt-3">O endereço pode ter mudado.</p><Link href="/" className="mt-7 inline-flex h-12 items-center rounded-lg bg-tinta px-6 font-medium text-white">Ir para o início</Link></div></main>; }

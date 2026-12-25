@@ -1,2 +1,15 @@
-import Link from 'next/link';
-export default function NaoAchou() { return <main className="site grid min-h-dvh place-items-center px-5 text-center"><div><h1 className="text-[34px]">Esta página não existe</h1><p className="mt-3">O endereço pode ter mudado.</p><Link href="/" className="mt-7 inline-flex h-12 items-center rounded-lg bg-tinta px-6 font-medium text-white">Ir para o início</Link></div></main>; }
+import type { Metadata } from 'next';
+import { PaginaNaoEncontrada } from '@/componentes/documentos';
+import { Site } from '@/componentes/site';
+
+export const metadata: Metadata = { title: 'Página não encontrada', robots: { index: false, follow: true } };
+const PAGINAS: [string, string, string][] = [
+  ['/recursos', 'Recursos', 'O que o sistema faz, tela por tela'],
+  ['/seguranca', 'Segurança', 'Como os dados são protegidos'],
+  ['/contato', 'Contato', 'Peça um convite ou mande uma mensagem'],
+  ['/login', 'Entrar', 'Acesse o painel com a sua conta'],
+];
+
+export default function NaoEncontrada() {
+  return <Site><PaginaNaoEncontrada paginas={PAGINAS} /></Site>;
+}

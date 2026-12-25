@@ -1,6 +1,8 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Tela } from '@/componentes/site';
 import { HOME, PERGUNTAS } from '@/lib/conteudo';
+export const metadata: Metadata = { alternates: { canonical: '/' } };
 export default function Home() {
   return <>
     <section className="overflow-hidden bg-papel"><div className="caixa pt-16 sm:pt-24"><h1 className="max-w-[820px] text-[42px] leading-[1.06] tracking-tight sm:text-[64px]">{HOME.titulo}</h1><div className="mt-6 flex flex-wrap items-end justify-between gap-7"><p className="max-w-[540px] text-[19px]">{HOME.sub}</p><div className="flex flex-wrap gap-3"><Link href="/login" className="inline-flex h-[52px] items-center rounded-lg bg-tinta px-7 text-[16px] font-medium text-white hover:bg-marca">Entrar no painel</Link><Link href="/recursos" className="inline-flex h-[52px] items-center rounded-lg border border-tinta/25 px-6 text-[16px] font-medium text-tinta hover:border-tinta">O que ele faz</Link></div></div><div className="mt-14 h-[230px] overflow-hidden sm:h-[430px] lg:h-[560px]"><Tela nome="inicio" alt={HOME.alt} prioridade /></div></div></section>

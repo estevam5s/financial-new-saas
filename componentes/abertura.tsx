@@ -28,7 +28,7 @@ function motor(M: Marca) {
   const todos = <T extends Element>(s: string) => Array.from(raiz.querySelectorAll(s)) as unknown as T[];
   const simbolo = um<SVGGElement>(".ab-simbolo"), pops = todos<SVGGElement>(".ab-pop"), tracos = todos<SVGPathElement>(".ab-traco"), formas = todos<SVGPathElement>(".ab-forma");
   const ponta = um<SVGCircleElement>(".ab-ponta"), pulso = um<SVGCircleElement>(".ab-pulso"), regua = um<SVGTextElement>(".ab-regua"), nome = um<SVGGElement>(".ab-nome"), frase = um<SVGTextElement>(".ab-frase");
-  const furo = um<SVGCircleElement>(".ab-furo"), aro = um<SVGCircleElement>(".ab-aro"), imagem = um<SVGImageElement | null>(".ab-imagem");
+  const furo = um<SVGCircleElement>(".ab-furo"), aro = um<SVGCircleElement>(".ab-aro"), imagem = raiz.querySelector<SVGImageElement>(".ab-imagem");
   let imagemPronta = !imagem;
   if (imagem) { imagem.addEventListener("load", () => { imagemPronta = true; }); imagem.setAttribute("href", imagem.dataset.src!); }
 

@@ -2,8 +2,8 @@ export type Secao = { h: string; p?: string[]; l?: string[] };
 export type DocLegal = { slug: string; titulo: string; resumo: string; secoes: Secao[] };
 
 /** Mudou o texto? Atualize as duas datas. */
-export const LEGAL_DATA = '26 de dezembro de 2026';
-export const LEGAL_ISO = '2026-12-26';
+export const LEGAL_DATA = '29 de dezembro de 2026';
+export const LEGAL_ISO = '2026-12-29';
 /** Endereço medido pelo Portal de Sistemas para o quadro do SLA. */
 export const LEGAL_URL = 'https://financial.sysresearch.com.br';
 
